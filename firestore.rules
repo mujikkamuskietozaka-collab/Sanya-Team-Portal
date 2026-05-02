@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+    
+    function isAdmin() {
+      // For now, we allow the specific user email as admin
+      return isSignedIn() && request.auth.token.email == "jabbar.melikov@gmail.com" && isEmailVerified();
+    }
+
+    function isValidApplication(data) {
+      return data.firstName is string && data.firstName.size() <= 100 &&
+             data.lastName is string && data.lastName.size() <= 100 &&
+             data.email is string && data.email.size() <= 100 &&
+             data.skills is string && data.skills.size() <= 1000 &&
+             data.reason is string && data.reason.size() <= 5000 &&
+             data.status in ['pending', 'approved', 'rejected'] &&
+             data.submittedAt is string;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Applications collection
+    match /applications/{appId} {
+      // Anyone can submit if data is valid
+      allow create: if isValidApplication(request.resource.data);
+      
+      // Only admin (Jabbar) can read and update status
+      allow read: if isAdmin();
+      
+      allow update: if isAdmin() && 
+                    isValidApplication(request.resource.data) &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+                    
+      allow delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "application": {
+      "title": "Application",
+      "description": "Recruitment application from a user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "skills": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "firstName", "lastName", "email", "skills", "reason", "status", "submittedAt"]
+    }
+  },
+  "firestore": {
+    "applications": {
+      "schema": "application",
+      "description": "A collection of recruitment applications"
+    }
+  }
+}
